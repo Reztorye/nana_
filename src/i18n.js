@@ -13,7 +13,10 @@ const resources = {
                     "investigator (non-paranormal, for now!)",
                     "nerd", "nath core games", "music taste", "pretty rave girl…", "tangerine",
                     "generosity", "cats", "pibbles", "jojofag in the making", "us connection",
-                    "HUG TECH, SHE KNOWS EVERY HUG TECH AND DOESN'T MISS ONE", "all i wanted - paramore"
+                    "HUG TECH, SHE KNOWS EVERY HUG TECH AND DOESN'T MISS ONE", "all i wanted - paramore",
+                    "pro in elden ring", "gets lost like zoro", "solos like zoro", "did i mention parmigiana?",
+                    "we share the same thoughts on everything", "puppet combo", "elden ring pot",
+                    "best possible experience in it takes two", "peak girl", "always in her prime since birth", "it nerd"
                 ]
             },
             quiz: {
@@ -40,7 +43,10 @@ const resources = {
                     "investigadora (não-paranormal, por enquanto!)",
                     "nerd", "jogos nath core", "gosto musical", "pretty rave girl…", "mexirica",
                     "generosidade", "gatos", "pibbles", "jojofag em construção", "conexão noiz",
-                    "HUG TECH, ELA SABE TODAS AS HUG TECHS E NÃO ERRA UMA", "all i wanted - paramore"
+                    "HUG TECH, ELA SABE TODAS AS HUG TECHS E NÃO ERRA UMA", "all i wanted - paramore",
+                    "pro no elden ring", "se perde igual o zoro", "sola igual o zoro", "eu já disse parmegiana?",
+                    "noiz compartilha o mesmo pensamento em tudo", "puppet combo", "pote do elden ring",
+                    "a melhor experiência possível no it takes two", "peak girl", "sempre no prime desde que nasceu", "nerdola em TI"
                 ]
             },
             quiz: {

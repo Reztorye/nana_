@@ -56,6 +56,10 @@
   }
 }
 
+h1, h2, h3 {
+  font-family: 'Outfit', sans-serif !important;
+}
+
 /* Custom background mesh */
 .bg-mesh {
   position: fixed;
@@ -416,6 +420,80 @@
   font-size: 0.8rem;
   color: rgba(206, 135, 144, 0.4);
   letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* ───────── Time Counter ───────── */
+.time-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(114, 47, 55, 0.2);
+  border-radius: 1.5rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.time-counter-label {
+  font-size: 0.85rem;
+  text-transform: lowercase;
+  letter-spacing: 0.15em;
+  color: #B95460;
+  font-weight: 500;
+}
+
+.time-counter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.time-counter-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.8rem 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.time-counter-card:hover {
+  background: rgba(114, 47, 55, 0.1);
+  border-color: rgba(114, 47, 55, 0.3);
+  transform: translateY(-2px);
+}
+
+.time-counter-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+
+.time-counter-unit {
+  font-size: 0.65rem;
+  color: #CE8790;
+  text-transform: lowercase;
+  margin-top: 0.2rem;
+}
+
+.time-counter-seconds {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
+
+.seconds-highlight {
+  color: #CE8790;
+  font-weight: 600;
+  min-width: 1.5ch;
+  display: inline-block;
   text-align: center;
 }
 

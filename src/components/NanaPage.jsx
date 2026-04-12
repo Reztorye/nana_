@@ -4,6 +4,7 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Navbar } from './Navbar';
 import paramoreAudio from '../sound/Paramore - (One Of Those) Crazy Girls [Official Audio] (320).mp3';
+import { TimeCounter } from './TimeCounter';
 
 // ── Launcher physics constants ──────────────────────────────────────────────
 const FRAME_RATE = 60;
@@ -17,22 +18,6 @@ const GRAVITY =
     (MAX_H + V_0 * Math.sin(MAX_ANGLE) * (MAX_T * FRAME_RATE)) * 2 /
     ((MAX_T * FRAME_RATE) ** 2);
 
-const motivos = [
-    { text: 'inteligência + criatividade = dti queen goddess' },
-    { text: 'investigadora (não-paranormal, por enquanto!)' },
-    { text: 'nerd' },
-    { text: 'jogos nath core' },
-    { text: 'gosto musical' },
-    { text: 'pretty rave girl…' },
-    { text: 'mexirica' },
-    { text: 'generosidade' },
-    { text: 'gatos' },
-    { text: 'pibbles' },
-    { text: 'jojofag em construção' },
-    { text: 'conexão noiz' },
-    { text: 'HUG TECH, ELA SABE TODAS AS HUG TECHS E NÃO ERRA UMA' },
-    { text: 'all i wanted - paramore' },
-];
 
 const containerVariants = {
     hidden: {},
@@ -390,6 +375,7 @@ export const NanaPage = () => {
                     <span className="nana-updated">{t('nanaPage.updated')}</span>
                 </motion.h2>
 
+
                 {/* Motivos List */}
                 <motion.ul
                     className="nana-motivos-list"
@@ -408,7 +394,11 @@ export const NanaPage = () => {
                     ))}
                 </motion.ul>
 
+                {/* Relógio Juntos */}
+                <TimeCounter startDate={new Date('2025-09-24T00:00:00')} />
+
                 {/* Counter */}
+
                 <motion.div
                     className="nana-counter"
                     initial={{ opacity: 0 }}
