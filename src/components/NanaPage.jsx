@@ -5,6 +5,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Navbar } from './Navbar';
 import paramoreAudio from '../sound/Paramore - (One Of Those) Crazy Girls [Official Audio] (320).mp3';
 import { TimeCounter } from './TimeCounter';
+import { Achievements } from './Achievements';
 
 // ── Launcher physics constants ──────────────────────────────────────────────
 const FRAME_RATE = 60;
@@ -249,6 +250,7 @@ export const NanaPage = () => {
 
     const [counterDisplay, setCounterDisplay] = useState('1');
     const [showQuiz, setShowQuiz] = useState(false);
+    const [timeCounterClicks, setTimeCounterClicks] = useState(0);
     const targetCounter = '1/1000000000000000000∞';
 
     useEffect(() => {
@@ -395,7 +397,12 @@ export const NanaPage = () => {
                 </motion.ul>
 
                 {/* Relógio Juntos */}
-                <TimeCounter startDate={new Date('2025-09-24T00:00:00')} />
+                <div onClick={() => setTimeCounterClicks(c => c + 1)} style={{ cursor: 'default' }}>
+                    <TimeCounter startDate={new Date('2025-09-24T00:00:00')} />
+                </div>
+
+                {/* Achievements */}
+                <Achievements secretClickCount={timeCounterClicks} />
 
                 {/* Counter */}
 

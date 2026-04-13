@@ -17,7 +17,26 @@ const resources = {
                     "pro in elden ring", "gets lost like zoro", "solos like zoro", "did i mention parmigiana?",
                     "we share the same thoughts on everything", "puppet combo", "elden ring pot",
                     "best possible experience in it takes two", "peak girl", "always in her prime since birth", "it nerd"
-                ]
+                ],
+                achievements: {
+                    sectionTitle: "achievements",
+                    unlocked: "unlocked",
+                    locked: "locked",
+                    achievementUnlocked: "achievement unlocked",
+                    items: {
+                        dti_queen:      { name: "DTI Queen Goddess",           desc: "Intelligence + creativity = unmatched." },
+                        investigator:   { name: "Non-Paranormal Investigator", desc: "Investigating the non-supernatural. For now." },
+                        elden_ring_pro: { name: "Maidenless No More",          desc: "Pro at Elden Ring. Pot and all." },
+                        zoro_mode:      { name: "Directionally Challenged",    desc: "Gets lost like Zoro. Solos like Zoro." },
+                        jojo_fag:       { name: "JoJo Reference Detected",     desc: "JoJofag in the making. Kono Dio da." },
+                        paramore_core:  { name: "All I Wanted",                desc: "Paramore lore runs deep in this one." },
+                        parmigiana:     { name: "Did I Mention Parmigiana?",   desc: "The most important achievement of all." },
+                        hug_tech:       { name: "HUG TECH MASTER",             desc: "Knows every hug tech. Zero misses. Ever." },
+                        it_takes_two:   { name: "Peak Co-op Partner",          desc: "Best possible experience in It Takes Two." },
+                        dbd_survivor:   { name: "Last One Out",                desc: "Looped killers since day one. Legend." },
+                        peak_girl:      { name: "Always In Her Prime",         desc: "Peak since birth. No exceptions. No ceiling." }
+                    }
+                }
             },
             quiz: {
                 questionNumber: "question {{current}} / {{total}}", next: "next", finish: "finish",
@@ -47,7 +66,26 @@ const resources = {
                     "pro no elden ring", "se perde igual o zoro", "sola igual o zoro", "eu já disse parmegiana?",
                     "noiz compartilha o mesmo pensamento em tudo", "puppet combo", "pote do elden ring",
                     "a melhor experiência possível no it takes two", "peak girl", "sempre no prime desde que nasceu", "nerdola em TI"
-                ]
+                ],
+                achievements: {
+                    sectionTitle: "conquistas",
+                    unlocked: "desbloqueado",
+                    locked: "bloqueado",
+                    achievementUnlocked: "conquista desbloqueada",
+                    items: {
+                        dti_queen:      { name: "Rainha Deusa do DTI",            desc: "Inteligência + criatividade = imbatível." },
+                        investigator:   { name: "Investigadora Não-Paranormal",   desc: "Investigando o não-sobrenatural. Por enquanto." },
+                        elden_ring_pro: { name: "Sem Mais Donzelas",              desc: "Pro no Elden Ring. Pote e tudo mais." },
+                        zoro_mode:      { name: "Desafiada Direcionalmente",      desc: "Se perde igual o Zoro. Sola igual o Zoro." },
+                        jojo_fag:       { name: "Referência JoJo Detectada",      desc: "Jojofag em construção. Kono Dio da." },
+                        paramore_core:  { name: "All I Wanted",                   desc: "O lore do Paramore corre fundo nessa." },
+                        parmigiana:     { name: "Eu Já Disse Parmegiana?",        desc: "A conquista mais importante de todas." },
+                        hug_tech:       { name: "MESTRE DA HUG TECH",             desc: "Sabe todas as hug techs. Zero erros. Nunca." },
+                        it_takes_two:   { name: "Parceira de Co-op Suprema",      desc: "A melhor experiência possível no It Takes Two." },
+                        dbd_survivor:   { name: "A Última a Sair",                desc: "Loopando killers desde o primeiro dia. Lenda." },
+                        peak_girl:      { name: "Sempre no Auge",                 desc: "No prime desde que nasceu. Sem exceções. Sem teto." }
+                    }
+                }
             },
             quiz: {
                 questionNumber: "questão {{current}} / {{total}}", next: "próxima", finish: "finalizar",
