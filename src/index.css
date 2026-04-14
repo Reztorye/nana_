@@ -9,6 +9,7 @@
 @layer base {
   body {
     @apply bg-slate-950 text-white selection:bg-primary-500 selection:text-white;
+    cursor: url('/src/images/minecraft_sword.png') 0 0, auto;
 
     /* 
       Hide scrollbar for cross-browser compatibility.
@@ -57,7 +58,7 @@
 }
 
 h1, h2, h3 {
-  font-family: 'Outfit', sans-serif !important;
+  font-family: 'Minecraft', sans-serif !important;
 }
 
 /* Custom background mesh */
@@ -331,6 +332,7 @@ h1, h2, h3 {
 .nana-highlight {
   color: #CE8790;
   font-weight: 600;
+  font-family: 'Minecraft', sans-serif;
 }
 
 .nana-bio {
@@ -406,6 +408,7 @@ h1, h2, h3 {
   font-size: 0.88rem;
   color: rgba(255, 255, 255, 0.7);
   line-height: 1.4;
+  font-family: 'Minecraft', sans-serif;
 }
 
 /* Counter */
@@ -650,6 +653,7 @@ h1, h2, h3 {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-family: 'Minecraft', sans-serif;
 }
 
 .achievement-desc {
