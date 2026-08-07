@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 export const TimeCounter = ({ startDate }) => {
+    const { t } = useTranslation();
+
     // Função para calcular o tempo decorrido
     const calculateTimeLeft = () => {
         const now = new Date();
@@ -49,17 +52,17 @@ export const TimeCounter = ({ startDate }) => {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
         >
-            <div className="time-counter-label">juntos há</div>
+            <div className="time-counter-label">{t('nanaPage.timeCounter.title')}</div>
             
             <div className="time-counter-grid">
-                <TimeUnit value={timeLeft.years} label="anos" />
-                <TimeUnit value={timeLeft.days} label="dias" />
-                <TimeUnit value={timeLeft.hours} label="h" />
-                <TimeUnit value={timeLeft.minutes} label="min" />
+                <TimeUnit value={timeLeft.years} label={t('nanaPage.timeCounter.years')} />
+                <TimeUnit value={timeLeft.days} label={t('nanaPage.timeCounter.days')} />
+                <TimeUnit value={timeLeft.hours} label={t('nanaPage.timeCounter.hours')} />
+                <TimeUnit value={timeLeft.minutes} label={t('nanaPage.timeCounter.minutes')} />
             </div>
 
             <div className="time-counter-seconds">
-                e <span className="seconds-highlight">{timeLeft.seconds}</span> segundos
+                {t('nanaPage.timeCounter.and')} <span className="seconds-highlight">{timeLeft.seconds}</span> {t('nanaPage.timeCounter.seconds')}
             </div>
         </motion.div>
     );

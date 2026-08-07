@@ -1,24 +1,22 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Navbar } from './Navbar';
 import paramoreAudio from '../sound/Paramore - (One Of Those) Crazy Girls [Official Audio] (320).mp3';
 import { TimeCounter } from './TimeCounter';
-import { Achievements } from './Achievements';
 
 // ── Launcher physics constants ──────────────────────────────────────────────
 const FRAME_RATE = 60;
-const TRACK_LENGTH = 160; // px width of the launcher track
-const MAX_T = 1; // seconds until bullet lands at max range
+const TRACK_LENGTH = 160;
+const MAX_T = 1;
 const MAX_ANGLE = Math.PI / 4;
-const O_LAUNCHER = -MAX_ANGLE / (1.0 * FRAME_RATE); // angle step per frame
+const O_LAUNCHER = -MAX_ANGLE / (1.0 * FRAME_RATE);
 const V_0 = TRACK_LENGTH / Math.cos(MAX_ANGLE) / (MAX_T * FRAME_RATE);
-const MAX_H = 28 * Math.sin(MAX_ANGLE); // max arc height ~20px
+const MAX_H = 28 * Math.sin(MAX_ANGLE);
 const GRAVITY =
     (MAX_H + V_0 * Math.sin(MAX_ANGLE) * (MAX_T * FRAME_RATE)) * 2 /
     ((MAX_T * FRAME_RATE) ** 2);
-
 
 const containerVariants = {
     hidden: {},
@@ -40,16 +38,24 @@ const itemVariants = {
     },
 };
 
+// Stable particle layout (avoids re-randomizing on every volume update)
+const PARTICLE_LAYOUT = Array.from({ length: 12 }, (_, i) => ({
+    left: ((i * 37 + 11) % 100),
+    delay: (i * 0.47) % 6,
+    duration: 8 + (i % 5) * 1.6,
+}));
+
 export const NanaPage = () => {
     const { t } = useTranslation();
     const [volume, setVolume] = useState(0.4);
-    const volumeRef = useRef(0.4); // keep in sync for stable closures
+    const volumeRef = useRef(0.4);
     const audioRef = useRef(null);
+    const [needsUnlock, setNeedsUnlock] = useState(false);
 
     // ── Launcher easter-egg state ───────────────────────────────────────────
     const [isPowering, setIsPowering] = useState(false);
     const [bulletVisible, setBulletVisible] = useState(false);
-    const [bulletFading, setBulletFading] = useState(false); // fade-out before hide
+    const [bulletFading, setBulletFading] = useState(false);
     const [bulletPos, setBulletPos] = useState({ x: 0, y: 0 });
     const [iconAngle, setIconAngle] = useState(0);
 
@@ -58,20 +64,22 @@ export const NanaPage = () => {
     const bulletTimerRef = useRef(null);
     const holdTimerRef = useRef(null);
     const fadeTimerRef = useRef(null);
-    const wasLauncherRef = useRef(false); // true if mouseup should fire instead of toggle mute
-    const prevVolumeRef = useRef(0.4); // for mute/unmute toggle
+    const wasLauncherRef = useRef(false);
+    const prevVolumeRef = useRef(0.4);
+    const touchActiveRef = useRef(false);
 
     // Audio setup on mount
-    React.useEffect(() => {
+    useEffect(() => {
         window.scrollTo(0, 0);
 
         audioRef.current = new Audio(paramoreAudio);
-        audioRef.current.volume = volume;
+        audioRef.current.volume = volumeRef.current;
         audioRef.current.loop = true;
 
-        audioRef.current.play().catch(error => {
-            console.error("Error playing Paramore audio on NanaPage mount:", error);
-        });
+        audioRef.current
+            .play()
+            .then(() => setNeedsUnlock(false))
+            .catch(() => setNeedsUnlock(true));
 
         return () => {
             if (audioRef.current) {
@@ -81,9 +89,16 @@ export const NanaPage = () => {
         };
     }, []);
 
+    const unlockAudio = useCallback(() => {
+        if (!audioRef.current) return;
+        audioRef.current
+            .play()
+            .then(() => setNeedsUnlock(false))
+            .catch(() => setNeedsUnlock(true));
+    }, []);
+
     const handleVolumeChange = (e) => {
         const newVolume = parseFloat(e.target.value);
-        console.log('[Launcher DEBUG] Slider change:', newVolume);
         setVolume(newVolume);
         volumeRef.current = newVolume;
         if (audioRef.current) {
@@ -91,10 +106,8 @@ export const NanaPage = () => {
         }
     };
 
-    // ── Launcher helpers ────────────────────────────────────────────────────
     const stopBullet = useCallback(() => {
         if (bulletTimerRef.current) {
-            console.log('[Launcher DEBUG] stopBullet: clearing bullet interval');
             clearInterval(bulletTimerRef.current);
             bulletTimerRef.current = null;
         }
@@ -102,26 +115,20 @@ export const NanaPage = () => {
 
     const stopPower = useCallback(() => {
         if (powerTimerRef.current) {
-            console.log('[Launcher DEBUG] stopPower: clearing power interval');
             clearInterval(powerTimerRef.current);
             powerTimerRef.current = null;
         }
     }, []);
 
-    const launchBullet = useCallback((currentVolume) => {
+    const launchBullet = useCallback(() => {
         const a = angleRef.current;
-        console.log('[Launcher DEBUG] launchBullet called | angle:', a, '| volume:', currentVolume);
-        if (a >= 0) {
-            console.log('[Launcher DEBUG] launchBullet SKIPPED: angle >= 0, no charge');
-            return;
-        }
-        // Always start from the icon end (x=0) — bullet flies across the track
+        if (a >= 0) return;
+
         let x = 0;
-        let y = a / MAX_ANGLE * MAX_H;
+        let y = (a / MAX_ANGLE) * MAX_H;
         let vx = V_0 * Math.cos(a);
         let vy = V_0 * Math.sin(a);
 
-        // Clear any previous fade timer
         if (fadeTimerRef.current) {
             clearTimeout(fadeTimerRef.current);
             fadeTimerRef.current = null;
@@ -131,46 +138,38 @@ export const NanaPage = () => {
         setBulletVisible(true);
         stopBullet();
 
-        console.log('[Launcher DEBUG] Bullet launched | startX:', x, '| vx:', vx, '| vy:', vy);
-
         bulletTimerRef.current = setInterval(() => {
             vy += GRAVITY;
             y += vy;
             x += vx;
 
             if (y >= 0) {
-                // Clamp landing position strictly within [0, TRACK_LENGTH]
                 const landX = Math.min(Math.max(x, 0), TRACK_LENGTH);
-                console.log('[Launcher DEBUG] Bullet LANDED at x:', landX, '/', TRACK_LENGTH);
                 setBulletPos({ x: landX, y: 0 });
                 const newVol = Math.round((landX / TRACK_LENGTH) * 100) / 100;
-                console.log('[Launcher DEBUG] Setting volume from bullet:', newVol);
                 setVolume(newVol);
                 volumeRef.current = newVol;
                 if (audioRef.current) audioRef.current.volume = newVol;
                 stopBullet();
-                // Fade out then fully hide
                 setBulletFading(true);
                 fadeTimerRef.current = setTimeout(() => {
-                    console.log('[Launcher DEBUG] Bullet fade complete, hiding');
                     setBulletVisible(false);
                     setBulletFading(false);
                     fadeTimerRef.current = null;
                 }, 500);
             } else {
-                // Clamp x to track bounds even mid-flight
                 const clampedX = Math.min(Math.max(x, 0), TRACK_LENGTH);
                 setBulletPos({ x: clampedX, y });
             }
         }, 1000 / FRAME_RATE);
     }, [stopBullet]);
 
-    const onIconMouseDown = useCallback(() => {
-        console.log('[Launcher DEBUG] onIconMouseDown');
+    const beginCharge = useCallback(() => {
         wasLauncherRef.current = false;
-        // Start a hold timer — after 300ms, enter launcher charging
+        if (holdTimerRef.current) {
+            clearTimeout(holdTimerRef.current);
+        }
         holdTimerRef.current = setTimeout(() => {
-            console.log('[Launcher DEBUG] Hold threshold reached → entering POWER mode');
             wasLauncherRef.current = true;
             setIsPowering(true);
             angleRef.current = 0;
@@ -182,35 +181,28 @@ export const NanaPage = () => {
         }, 300);
     }, [stopPower]);
 
-    const onIconMouseUp = useCallback(() => {
-        console.log('[Launcher DEBUG] onIconMouseUp | wasLauncher:', wasLauncherRef.current, '| volume:', volumeRef.current);
-        // Clear hold timer if it hasn't fired yet
+    const endCharge = useCallback(() => {
         if (holdTimerRef.current) {
             clearTimeout(holdTimerRef.current);
             holdTimerRef.current = null;
         }
 
         if (wasLauncherRef.current) {
-            // Was charging launcher → fire!
-            console.log('[Launcher DEBUG] FIRING! angle:', angleRef.current);
             setIsPowering(false);
             stopPower();
-            launchBullet(volumeRef.current);
+            launchBullet();
             setIconAngle(0);
             angleRef.current = 0;
             wasLauncherRef.current = false;
         } else {
-            // Quick click → mute/unmute
             const currentVol = volumeRef.current;
             if (currentVol > 0) {
-                console.log('[Launcher DEBUG] Quick click → MUTE (was:', currentVol, ')');
                 prevVolumeRef.current = currentVol;
                 setVolume(0);
                 volumeRef.current = 0;
                 if (audioRef.current) audioRef.current.volume = 0;
             } else {
                 const restored = prevVolumeRef.current || 0.4;
-                console.log('[Launcher DEBUG] Quick click → UNMUTE to:', restored);
                 setVolume(restored);
                 volumeRef.current = restored;
                 if (audioRef.current) audioRef.current.volume = restored;
@@ -218,43 +210,77 @@ export const NanaPage = () => {
         }
     }, [stopPower, launchBullet]);
 
-    // Separate handler for mouse leave — only cancel charging, NEVER toggle mute
-    const onIconMouseLeave = useCallback(() => {
-        // Clear hold timer if it hasn't fired yet
+    const cancelChargeFire = useCallback(() => {
         if (holdTimerRef.current) {
             clearTimeout(holdTimerRef.current);
             holdTimerRef.current = null;
         }
 
         if (wasLauncherRef.current) {
-            // Was charging → cancel and fire
-            console.log('[Launcher DEBUG] onMouseLeave during charge → FIRING');
             setIsPowering(false);
             stopPower();
-            launchBullet(volumeRef.current);
+            launchBullet();
             setIconAngle(0);
             angleRef.current = 0;
             wasLauncherRef.current = false;
         }
-        // If NOT charging (wasLauncher=false), do NOTHING — no mute toggle
     }, [stopPower, launchBullet]);
 
-    // cleanup on unmount
+    const onIconMouseDown = useCallback(
+        (e) => {
+            if (e.button !== 0) return;
+            beginCharge();
+        },
+        [beginCharge]
+    );
+
+    const onIconMouseUp = useCallback(() => {
+        endCharge();
+    }, [endCharge]);
+
+    const onIconMouseLeave = useCallback(() => {
+        cancelChargeFire();
+    }, [cancelChargeFire]);
+
+    const onIconTouchStart = useCallback(
+        (e) => {
+            e.preventDefault();
+            touchActiveRef.current = true;
+            beginCharge();
+        },
+        [beginCharge]
+    );
+
+    const onIconTouchEnd = useCallback(
+        (e) => {
+            e.preventDefault();
+            if (!touchActiveRef.current) return;
+            touchActiveRef.current = false;
+            endCharge();
+        },
+        [endCharge]
+    );
+
+    const onIconTouchCancel = useCallback(() => {
+        touchActiveRef.current = false;
+        cancelChargeFire();
+    }, [cancelChargeFire]);
+
     useEffect(() => {
         return () => {
             stopPower();
             stopBullet();
             if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+            if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
         };
     }, [stopPower, stopBullet]);
 
+    const targetCounter = t('nanaPage.counter');
     const [counterDisplay, setCounterDisplay] = useState('1');
-    const [showQuiz, setShowQuiz] = useState(false);
-    const [timeCounterClicks, setTimeCounterClicks] = useState(0);
-    const targetCounter = '1/1000000000000000000∞';
 
     useEffect(() => {
         let i = 0;
+        setCounterDisplay(targetCounter.slice(0, 1) || '1');
         const interval = setInterval(() => {
             i++;
             if (i >= targetCounter.length) {
@@ -264,42 +290,51 @@ export const NanaPage = () => {
             setCounterDisplay(targetCounter.slice(0, i + 1));
         }, 60);
         return () => clearInterval(interval);
-    }, []);
+    }, [targetCounter]);
+
+    const motivos = useMemo(() => {
+        const list = t('nanaPage.motivos', { returnObjects: true });
+        return Array.isArray(list) ? list : [];
+    }, [t]);
 
     const VolumeIcon = volume === 0 ? VolumeX : Volume2;
-
 
     return (
         <div className="nana-page relative">
             <Navbar />
             <div className="nana-bg-mesh" />
 
+            {needsUnlock && (
+                <button
+                    type="button"
+                    className="nana-unlock-audio"
+                    onClick={unlockAudio}
+                >
+                    {t('nanaPage.tapToPlay')}
+                </button>
+            )}
+
             {/* Floating Audio Volume Control */}
             <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full shadow-[0_8px_32px_0_rgba(185,84,96,0.37)] transition-all duration-300">
-                {/* Volume icon — quick click = mute/unmute, hold = launcher! */}
                 <button
+                    type="button"
                     className="launcher-icon-btn"
                     style={{
-                        transform: `rotate(${iconAngle * 180 / Math.PI}deg)`,
+                        transform: `rotate(${(iconAngle * 180) / Math.PI}deg)`,
                         transition: isPowering ? 'none' : 'transform 0.2s ease-out',
-                        cursor: 'pointer',
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        lineHeight: 0,
                     }}
                     onMouseDown={onIconMouseDown}
                     onMouseUp={onIconMouseUp}
                     onMouseLeave={onIconMouseLeave}
-                    title="Clique = mute · Segure = 🎯"
+                    onTouchStart={onIconTouchStart}
+                    onTouchEnd={onIconTouchEnd}
+                    onTouchCancel={onIconTouchCancel}
+                    title="Click = mute · Hold = 🎯"
                     aria-label="Volume control"
                 >
                     <VolumeIcon className={volume === 0 ? 'text-white/60' : 'text-white'} size={20} />
                 </button>
 
-                {/* Slider — always visible */}
                 <div style={{ position: 'relative' }}>
                     <input
                         type="range"
@@ -311,30 +346,31 @@ export const NanaPage = () => {
                         className={`w-24 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full ${bulletVisible ? 'launcher-slider-hidden' : ''}`}
                         aria-label="Volume Control"
                     />
-                    {/* Bullet flies over the slider track */}
                     {bulletVisible && (
-                        <div className={`launcher-bullet${bulletFading ? ' launcher-bullet-fading' : ''}`} style={{
-                            position: 'absolute',
-                            left: `${Math.min(Math.max((bulletPos.x / TRACK_LENGTH) * 100, 0), 100)}%`,
-                            top: `calc(50% + ${bulletPos.y}px)`,
-                            transform: 'translate(-50%, -50%)',
-                            pointerEvents: 'none',
-                        }} />
+                        <div
+                            className={`launcher-bullet${bulletFading ? ' launcher-bullet-fading' : ''}`}
+                            style={{
+                                position: 'absolute',
+                                left: `${Math.min(Math.max((bulletPos.x / TRACK_LENGTH) * 100, 0), 100)}%`,
+                                top: `calc(50% + ${bulletPos.y}px)`,
+                                transform: 'translate(-50%, -50%)',
+                                pointerEvents: 'none',
+                            }}
+                        />
                     )}
                 </div>
             </div>
 
-
             {/* Floating particles */}
-            <div className="nana-particles">
-                {[...Array(12)].map((_, i) => (
+            <div className="nana-particles" aria-hidden="true">
+                {PARTICLE_LAYOUT.map((p, i) => (
                     <span
                         key={i}
                         className="nana-particle"
                         style={{
-                            left: `${Math.random() * 100}%`,
-                            animationDelay: `${Math.random() * 6}s`,
-                            animationDuration: `${8 + Math.random() * 8}s`,
+                            left: `${p.left}%`,
+                            animationDelay: `${p.delay}s`,
+                            animationDuration: `${p.duration}s`,
                         }}
                     />
                 ))}
@@ -346,7 +382,6 @@ export const NanaPage = () => {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.8 }}
             >
-                {/* Intro / Bio */}
                 <motion.div
                     className="nana-intro"
                     initial={{ opacity: 0, y: 30 }}
@@ -358,7 +393,6 @@ export const NanaPage = () => {
                     </p>
                 </motion.div>
 
-                {/* Divider */}
                 <motion.div
                     className="nana-divider"
                     initial={{ scaleX: 0 }}
@@ -366,7 +400,6 @@ export const NanaPage = () => {
                     transition={{ duration: 0.6, delay: 0.8 }}
                 />
 
-                {/* Section Title */}
                 <motion.h2
                     className="nana-section-title"
                     initial={{ opacity: 0, y: 20 }}
@@ -377,34 +410,22 @@ export const NanaPage = () => {
                     <span className="nana-updated">{t('nanaPage.updated')}</span>
                 </motion.h2>
 
-
-                {/* Motivos List */}
                 <motion.ul
                     className="nana-motivos-list"
                     variants={containerVariants}
                     initial="hidden"
                     animate="visible"
                 >
-                    {t('nanaPage.motivos', { returnObjects: true }).map((text, index) => (
-                        <motion.li
-                            key={index}
-                            className="nana-motivo-item"
-                            variants={itemVariants}
-                        >
+                    {motivos.map((text, index) => (
+                        <motion.li key={index} className="nana-motivo-item" variants={itemVariants}>
                             <span className="nana-motivo-text">{text}</span>
                         </motion.li>
                     ))}
                 </motion.ul>
 
-                {/* Relógio Juntos */}
-                <div onClick={() => setTimeCounterClicks(c => c + 1)} style={{ cursor: 'default' }}>
+                <div style={{ cursor: 'default' }}>
                     <TimeCounter startDate={new Date('2025-09-24T00:00:00')} />
                 </div>
-
-                {/* Achievements */}
-                <Achievements secretClickCount={timeCounterClicks} />
-
-                {/* Counter */}
 
                 <motion.div
                     className="nana-counter"

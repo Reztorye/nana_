@@ -1,6 +1,4 @@
-import React, { useEffect, useState } from 'react'
-import AOS from 'aos'
-import 'aos/dist/aos.css'
+import React, { useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { Routes, Route, useNavigate } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
@@ -13,15 +11,7 @@ function HomePage() {
     const [showQuiz, setShowQuiz] = useState(false)
     const navigate = useNavigate()
 
-    useScrollAudio();
-
-    useEffect(() => {
-        AOS.init({
-            duration: 1000,
-            once: true,
-            easing: 'ease-out-cubic',
-        })
-    }, [])
+    useScrollAudio()
 
     const handleStartQuiz = () => {
         setShowQuiz(true)
@@ -42,7 +32,7 @@ function HomePage() {
                 {showQuiz && <Quiz onComplete={handleQuizComplete} />}
             </AnimatePresence>
 
-            <Navbar id="site-content" />
+            <Navbar />
         </div>
     )
 }

@@ -6,6 +6,7 @@ import { supabase } from '../supabaseClient';
 
 export const Quiz = ({ onComplete }) => {
     const { t } = useTranslation();
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const questions = [
         {
@@ -49,68 +50,72 @@ export const Quiz = ({ onComplete }) => {
     const isLast = currentIndex === questions.length - 1;
 
     const handleSelect = (letter) => {
+        if (isSubmitting) return;
         setSelectedOption(letter);
     };
 
     const getOptionText = (questionIndex, letter) => {
-        const opt = questions[questionIndex].options.find(o => o.letter === letter);
+        const opt = questions[questionIndex].options.find((o) => o.letter === letter);
         return opt ? `${letter}) ${opt.text}` : letter;
     };
 
     const handleNext = async () => {
-        if (selectedOption === null) return;
+        if (selectedOption === null || isSubmitting) return;
 
-        const newAnswers = [...answers, { question: questions[currentIndex].question, answer: selectedOption }];
+        const newAnswers = [
+            ...answers,
+            { question: questions[currentIndex].question, answer: selectedOption },
+        ];
         setAnswers(newAnswers);
 
-        if (isLast) {
-            try {
-                // Tenta pegar o IP (pode falhar se tiver adblock/etc, então não travamos o quiz)
-                let ip = 'N/A';
-                try {
-                    const res = await fetch('https://api.ipify.org?format=json');
-                    const data = await res.json();
-                    ip = data.ip;
-                } catch (e) {
-                    console.log('Não foi possível pegar o IP');
-                }
-
-                // Coleta dados extras
-                const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-                const connectionType = connection ? connection.effectiveType : 'Desconhecido';
-
-                const payload = {
-                    resposta_chip: getOptionText(0, newAnswers[0]?.answer),
-                    resposta_skinwalker: getOptionText(1, newAnswers[1]?.answer),
-                    resposta_data: getOptionText(2, newAnswers[2]?.answer),
-
-                    // Dados básicos
-                    navegador: navigator.userAgent,
-                    idioma: navigator.language,
-                    resolucao_tela: `${window.screen.width}x${window.screen.height}`,
-
-                    // Dados avançados solicitados
-                    fuso_horario: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                    memoria_ram: navigator.deviceMemory ? `~${navigator.deviceMemory} GB` : 'N/A',
-                    nucleos_cpu: navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} núcleos` : 'N/A',
-                    conexao_internet: connectionType,
-                    ip_publico: ip,
-                    user_agent_detalhado: navigator.userAgent // Redundante mas garante
-                };
-
-                const { error } = await supabase
-                    .from('quiz_responses')
-                    .insert([payload]);
-
-                if (error) throw error;
-                onComplete(newAnswers);
-            } catch (error) {
-                console.error('Error saving quiz:', error.message);
-                onComplete(newAnswers);
-            }
-        } else {
+        if (!isLast) {
             setCurrentIndex((prev) => prev + 1);
             setSelectedOption(null);
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            let ip = 'N/A';
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const data = await res.json();
+                ip = data.ip;
+            } catch {
+                // IP optional
+            }
+
+            const connection =
+                navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            const connectionType = connection ? connection.effectiveType : 'Desconhecido';
+
+            const payload = {
+                resposta_chip: getOptionText(0, newAnswers[0]?.answer),
+                resposta_skinwalker: getOptionText(1, newAnswers[1]?.answer),
+                resposta_data: getOptionText(2, newAnswers[2]?.answer),
+                navegador: navigator.userAgent,
+                idioma: navigator.language,
+                resolucao_tela: `${window.screen.width}x${window.screen.height}`,
+                fuso_horario: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                memoria_ram: navigator.deviceMemory ? `~${navigator.deviceMemory} GB` : 'N/A',
+                nucleos_cpu: navigator.hardwareConcurrency
+                    ? `${navigator.hardwareConcurrency} núcleos`
+                    : 'N/A',
+                conexao_internet: connectionType,
+                ip_publico: ip,
+                user_agent_detalhado: navigator.userAgent,
+            };
+
+            if (supabase) {
+                const { error } = await supabase.from('quiz_responses').insert([payload]);
+                if (error) throw error;
+            }
+        } catch (error) {
+            console.error('Error saving quiz:', error.message || error);
+        } finally {
+            setIsSubmitting(false);
+            onComplete(newAnswers);
         }
     };
 
@@ -121,10 +126,12 @@ export const Quiz = ({ onComplete }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quiz"
         >
             <div className="quiz-container">
-                {/* Progress */}
-                <div className="quiz-progress">
+                <div className="quiz-progress" aria-hidden="true">
                     {questions.map((_, i) => (
                         <div
                             key={i}
@@ -143,23 +150,30 @@ export const Quiz = ({ onComplete }) => {
                         className="quiz-question-wrapper"
                     >
                         <p className="quiz-question-number">
-                            {t('quiz.questionNumber', { current: currentIndex + 1, total: questions.length })}
+                            {t('quiz.questionNumber', {
+                                current: currentIndex + 1,
+                                total: questions.length,
+                            })}
                         </p>
 
                         <h2 className="quiz-question-text">{current.question}</h2>
 
                         {current.image && (
                             <div className="quiz-image-wrapper">
-                                <img src={current.image} alt="quiz" className="quiz-image" />
+                                <img src={current.image} alt="" className="quiz-image" />
                             </div>
                         )}
 
-                        <div className="quiz-options">
+                        <div className="quiz-options" role="radiogroup">
                             {current.options.map((opt) => (
                                 <button
                                     key={opt.letter}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={selectedOption === opt.letter}
                                     className={`quiz-option ${selectedOption === opt.letter ? 'selected' : ''}`}
                                     onClick={() => handleSelect(opt.letter)}
+                                    disabled={isSubmitting}
                                 >
                                     <span className="quiz-option-letter">{opt.letter})</span>
                                     <span className="quiz-option-text">{opt.text}</span>
@@ -170,11 +184,16 @@ export const Quiz = ({ onComplete }) => {
                 </AnimatePresence>
 
                 <button
-                    className={`quiz-next-btn ${selectedOption === null ? 'disabled' : ''}`}
+                    type="button"
+                    className={`quiz-next-btn ${selectedOption === null || isSubmitting ? 'disabled' : ''}`}
                     onClick={handleNext}
-                    disabled={selectedOption === null}
+                    disabled={selectedOption === null || isSubmitting}
                 >
-                    {isLast ? t('quiz.finish') : t('quiz.next')}
+                    {isSubmitting
+                        ? t('quiz.saving')
+                        : isLast
+                          ? t('quiz.finish')
+                          : t('quiz.next')}
                 </button>
             </div>
         </motion.div>
