@@ -763,169 +763,103 @@ h1, h2, h3 {
   text-align: right;
 }
 
-/* ───────── Universe meter ───────── */
+/* ───────── Forever card (clean, human) ───────── */
 
-.universe-meter {
+.forever-card {
   position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.85rem;
-  padding: 1.4rem 1.2rem 1.2rem;
+  text-align: center;
+  gap: 0.55rem;
+  padding: 1.75rem 1.5rem 1.4rem;
   border-radius: 1.5rem;
-  background: radial-gradient(ellipse at 50% 0%, rgba(114, 47, 55, 0.22), transparent 55%),
-    rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(114, 47, 55, 0.28);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(114, 47, 55, 0.2);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
-.universe-stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.universe-star {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.7);
-  animation: universe-twinkle ease-in-out infinite;
-}
-
-@keyframes universe-twinkle {
-  0%, 100% { opacity: 0.15; transform: scale(0.8); }
-  50% { opacity: 0.9; transform: scale(1.2); }
-}
-
-.universe-label {
-  position: relative;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
+.forever-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
   text-transform: lowercase;
-  color: #B95460;
+  color: rgba(185, 84, 96, 0.85);
   font-weight: 500;
 }
 
-.universe-sub {
-  position: relative;
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.35);
-  text-align: center;
-  font-style: italic;
-}
-
-.universe-readout {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
+.forever-infinity {
+  margin: 0.15rem 0 0.1rem;
+  padding: 0.15rem 0.75rem;
+  border: none;
   background: transparent;
-  border: none;
-  color: inherit;
-  padding: 0.4rem 0.8rem;
-}
-
-.universe-readout-value {
-  font-family: 'Courier New', monospace;
-  font-size: 2rem;
-  font-weight: 700;
   color: #fff;
-  letter-spacing: 0.06em;
-  text-shadow: 0 0 20px rgba(206, 135, 144, 0.45);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 3.1rem;
+  font-weight: 400;
   line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 28px rgba(206, 135, 144, 0.35);
+  transition: transform 0.25s ease, text-shadow 0.25s ease, color 0.25s ease;
 }
 
-.universe-readout-unit {
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(206, 135, 144, 0.55);
+.forever-infinity:hover {
+  color: #f0c4ca;
+  text-shadow: 0 0 36px rgba(206, 135, 144, 0.55);
+  transform: scale(1.04);
 }
 
-.universe-slider-wrap {
+.forever-infinity:focus-visible {
+  outline: 2px solid rgba(185, 84, 96, 0.7);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.forever-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.forever-line {
+  margin: 0;
+  max-width: 20rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.52);
+  font-weight: 400;
+}
+
+.forever-bar {
   position: relative;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.universe-slider {
-  width: 100%;
-  height: 6px;
+  width: min(100%, 11rem);
+  height: 2px;
+  margin: 0.55rem 0 0.15rem;
   border-radius: 999px;
-  appearance: none;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(185, 84, 96, 0.55));
-  outline: none;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
 }
 
-.universe-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 10px rgba(185, 84, 96, 0.7);
-  cursor: pointer;
+.forever-bar-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(206, 135, 144, 0.85), transparent);
 }
 
-.universe-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border: none;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 10px rgba(185, 84, 96, 0.7);
-  cursor: pointer;
-}
-
-.universe-slider-ends {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.28);
-}
-
-.universe-metrics {
-  position: relative;
-  list-style: none;
-  margin: 0.4rem 0 0;
-  padding: 0;
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-}
-
-.universe-metric {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.55rem 0.3rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.universe-metric-value {
-  font-family: 'Courier New', monospace;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #CE8790;
-}
-
-.universe-metric-label {
-  font-size: 0.58rem;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.4);
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+.forever-note {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: rgba(206, 135, 144, 0.65);
 }
 
 /* ───────── Secret hug tech vault ───────── */
@@ -1104,11 +1038,19 @@ h1, h2, h3 {
     height: 140px;
   }
 
-  .universe-metric-label {
-    font-size: 0.55rem;
+  .forever-card {
+    padding: 1.5rem 1.15rem 1.25rem;
   }
 
-  .universe-readout-value {
-    font-size: 1.7rem;
+  .forever-infinity {
+    font-size: 2.7rem;
+  }
+
+  .forever-title {
+    font-size: 0.98rem;
+  }
+
+  .forever-line {
+    font-size: 0.84rem;
   }
 }
