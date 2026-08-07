@@ -1,19 +1,31 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 
 /**
- * Joke vault unlocked via secret code.
- * Intentionally abstract — no photos, dates, names, or real personal lore.
+ * Private hug-tech room.
+ * Modern sheet UI — techniques she already masters.
+ * No personal data, no fake hacker terminal.
  */
 export const SecretRoom = ({ onClose }) => {
     const { t } = useTranslation();
 
-    const badges = t('secret.badges', { returnObjects: true });
-    const logs = t('secret.logs', { returnObjects: true });
-    const badgeList = Array.isArray(badges) ? badges : [];
-    const logList = Array.isArray(logs) ? logs : [];
+    const techniques = t('secret.techniques', { returnObjects: true });
+    const list = Array.isArray(techniques) ? techniques : [];
+
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key === 'Escape') onClose?.();
+        };
+        window.addEventListener('keydown', onKey);
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            document.body.style.overflow = prev;
+        };
+    }, [onClose]);
 
     return (
         <motion.div
@@ -21,74 +33,80 @@ export const SecretRoom = ({ onClose }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: 0.28 }}
             role="dialog"
             aria-modal="true"
-            aria-label={t('secret.title')}
+            aria-labelledby="secret-title"
+            onClick={onClose}
         >
             <motion.div
-                className="secret-panel"
-                initial={{ opacity: 0, scale: 0.92, y: 24 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 12 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                className="secret-sheet"
+                initial={{ opacity: 0, y: 48, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 28, scale: 0.99 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                onClick={(e) => e.stopPropagation()}
             >
+                <div className="secret-sheet-handle" aria-hidden="true" />
+
                 <button
                     type="button"
                     className="secret-close"
                     onClick={onClose}
                     aria-label={t('secret.close')}
                 >
-                    <X size={18} />
+                    <X size={16} strokeWidth={2.25} />
                 </button>
 
-                <div className="secret-header">
-                    <p className="secret-clearance">{t('secret.clearance')}</p>
-                    <h2 className="secret-title">{t('secret.title')}</h2>
-                    <p className="secret-subtitle">{t('secret.subtitle')}</p>
-                </div>
-
-                <div className="secret-badges">
-                    {badgeList.map((badge, i) => (
-                        <motion.div
-                            key={badge.id || i}
-                            className="secret-badge"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.12 + i * 0.08 }}
-                        >
-                            <span className="secret-badge-icon" aria-hidden="true">
-                                {badge.icon}
-                            </span>
-                            <div>
-                                <p className="secret-badge-name">{badge.name}</p>
-                                <p className="secret-badge-desc">{badge.desc}</p>
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
-
-                <div className="secret-terminal" aria-hidden="true">
-                    <div className="secret-terminal-bar">
-                        <span />
-                        <span />
-                        <span />
+                <header className="secret-hero">
+                    <div className="secret-pulse" aria-hidden="true">
+                        <span className="secret-pulse-ring" />
+                        <span className="secret-pulse-core">♡</span>
                     </div>
-                    <pre className="secret-terminal-body">
-                        {logList.map((line, i) => (
-                            <motion.div
-                                key={i}
-                                initial={{ opacity: 0, x: -6 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.45 + i * 0.12 }}
-                            >
-                                <span className="secret-terminal-prompt">›</span> {line}
-                            </motion.div>
-                        ))}
-                    </pre>
+                    <p className="secret-kicker">{t('secret.kicker')}</p>
+                    <h2 id="secret-title" className="secret-title">
+                        {t('secret.title')}
+                    </h2>
+                    <p className="secret-subtitle">{t('secret.subtitle')}</p>
+                </header>
+
+                <div className="secret-mastery">
+                    <div className="secret-mastery-top">
+                        <span>{t('secret.masteryLabel')}</span>
+                        <span className="secret-mastery-value">{t('secret.masteryValue')}</span>
+                    </div>
+                    <div className="secret-mastery-track" aria-hidden="true">
+                        <motion.div
+                            className="secret-mastery-fill"
+                            initial={{ width: 0 }}
+                            animate={{ width: '100%' }}
+                            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+                        />
+                    </div>
                 </div>
 
-                <p className="secret-footer">{t('secret.footer')}</p>
+                <p className="secret-section-label">{t('secret.sectionLabel')}</p>
+
+                <ul className="secret-grid">
+                    {list.map((item, i) => (
+                        <motion.li
+                            key={item.id || i}
+                            className="secret-tech"
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.18 + i * 0.07, duration: 0.4 }}
+                        >
+                            <div className="secret-tech-top">
+                                <span className="secret-tech-num">{item.num}</span>
+                                <span className="secret-tech-status">{t('secret.unlocked')}</span>
+                            </div>
+                            <p className="secret-tech-name">{item.name}</p>
+                            <p className="secret-tech-desc">{item.desc}</p>
+                        </motion.li>
+                    ))}
+                </ul>
+
+                <p className="secret-note">{t('secret.note')}</p>
             </motion.div>
         </motion.div>
     );
