@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Navbar } from './Navbar';
 import paramoreAudio from '../sound/Paramore - (One Of Those) Crazy Girls [Official Audio] (320).mp3';
 import { TimeCounter } from './TimeCounter';
+import { UniverseMeter } from './UniverseMeter';
+import { SecretRoom } from './SecretRoom';
+import { useSecretCode } from '../hooks/useSecretCode';
 
 // ── Launcher physics constants ──────────────────────────────────────────────
 const FRAME_RATE = 60;
@@ -51,6 +54,10 @@ export const NanaPage = () => {
     const volumeRef = useRef(0.4);
     const audioRef = useRef(null);
     const [needsUnlock, setNeedsUnlock] = useState(false);
+    const [secretOpen, setSecretOpen] = useState(false);
+
+    const openSecret = useCallback(() => setSecretOpen(true), []);
+    useSecretCode(openSecret, !secretOpen);
 
     // ── Launcher easter-egg state ───────────────────────────────────────────
     const [isPowering, setIsPowering] = useState(false);
@@ -427,6 +434,8 @@ export const NanaPage = () => {
                     <TimeCounter startDate={new Date('2025-09-24T00:00:00')} />
                 </div>
 
+                <UniverseMeter onInfinityTap={openSecret} />
+
                 <motion.div
                     className="nana-counter"
                     initial={{ opacity: 0 }}
@@ -436,6 +445,10 @@ export const NanaPage = () => {
                     <span className="nana-counter-text">{counterDisplay}</span>
                 </motion.div>
             </motion.div>
+
+            <AnimatePresence>
+                {secretOpen && <SecretRoom onClose={() => setSecretOpen(false)} />}
+            </AnimatePresence>
         </div>
     );
 };

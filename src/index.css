@@ -622,4 +622,493 @@ h1, h2, h3 {
 
 .launcher-slider-hidden::-moz-range-thumb {
   opacity: 0 !important;
+}
+
+/* ───────── Wash belly mini-game ───────── */
+
+.intro-wash-wrap {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 320px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.wash-belly {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.wash-belly-hint {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  min-height: 1.2em;
+}
+
+.wash-belly-zone {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 1px dashed rgba(206, 135, 144, 0.45);
+  background: radial-gradient(circle at 40% 35%, rgba(185, 84, 96, 0.25), rgba(114, 47, 55, 0.12) 55%, transparent 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: url('/pointer-cursor.cur'), pointer;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.wash-belly-zone--active {
+  border-color: rgba(206, 135, 144, 0.85);
+  box-shadow: 0 0 28px rgba(185, 84, 96, 0.35);
+  transform: scale(1.03);
+}
+
+.wash-belly-zone--done {
+  border-style: solid;
+  border-color: rgba(185, 84, 96, 0.9);
+  box-shadow: 0 0 36px rgba(185, 84, 96, 0.45);
+}
+
+.wash-belly-orb {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+}
+
+.wash-belly-orb-core {
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0b8bf, #722F37 70%);
+  box-shadow: 0 0 18px rgba(185, 84, 96, 0.55);
+}
+
+.wash-belly-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  animation: wash-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes wash-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+.wash-sparkle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 220, 230, 0.9);
+  pointer-events: none;
+}
+
+.wash-belly-check {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  color: #fff;
+  text-shadow: 0 0 16px rgba(185, 84, 96, 0.8);
+  pointer-events: none;
+}
+
+.wash-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.wash-progress-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.wash-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #722F37, #CE8790);
+  box-shadow: 0 0 10px rgba(185, 84, 96, 0.5);
+}
+
+.wash-progress-label {
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.45);
+  min-width: 2.5rem;
+  text-align: right;
+}
+
+/* ───────── Universe meter ───────── */
+
+.universe-meter {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.4rem 1.2rem 1.2rem;
+  border-radius: 1.5rem;
+  background: radial-gradient(ellipse at 50% 0%, rgba(114, 47, 55, 0.22), transparent 55%),
+    rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(114, 47, 55, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.universe-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.universe-star {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  animation: universe-twinkle ease-in-out infinite;
+}
+
+@keyframes universe-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 0.9; transform: scale(1.2); }
+}
+
+.universe-label {
+  position: relative;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: #B95460;
+  font-weight: 500;
+}
+
+.universe-sub {
+  position: relative;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.35);
+  text-align: center;
+  font-style: italic;
+}
+
+.universe-readout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0.4rem 0.8rem;
+}
+
+.universe-readout-value {
+  font-family: 'Courier New', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 20px rgba(206, 135, 144, 0.45);
+  line-height: 1;
+}
+
+.universe-readout-unit {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(206, 135, 144, 0.55);
+}
+
+.universe-slider-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.universe-slider {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(185, 84, 96, 0.55));
+  outline: none;
+}
+
+.universe-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(185, 84, 96, 0.7);
+  cursor: pointer;
+}
+
+.universe-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(185, 84, 96, 0.7);
+  cursor: pointer;
+}
+
+.universe-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.universe-metrics {
+  position: relative;
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.universe-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.55rem 0.3rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.universe-metric-value {
+  font-family: 'Courier New', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #CE8790;
+}
+
+.universe-metric-label {
+  font-size: 0.58rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+/* ───────── Secret hug tech vault ───────── */
+
+.secret-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(2, 6, 23, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.secret-panel {
+  position: relative;
+  width: min(100%, 440px);
+  max-height: min(90vh, 720px);
+  overflow-y: auto;
+  padding: 1.6rem 1.35rem 1.35rem;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(114, 47, 55, 0.35), transparent 50%),
+    rgba(12, 6, 10, 0.95);
+  border: 1px solid rgba(185, 84, 96, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(114, 47, 55, 0.2);
+  scrollbar-width: none;
+}
+
+.secret-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.secret-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.7);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.secret-close:hover {
+  background: rgba(185, 84, 96, 0.25);
+  color: #fff;
+}
+
+.secret-header {
+  text-align: center;
+  margin-bottom: 1.2rem;
+  padding-right: 1.5rem;
+}
+
+.secret-clearance {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(206, 135, 144, 0.65);
+  margin-bottom: 0.4rem;
+}
+
+.secret-title {
+  font-size: 1.55rem;
+  color: #fff;
+  margin: 0 0 0.35rem;
+}
+
+.secret-subtitle {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
+
+.secret-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1.1rem;
+}
+
+.secret-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(114, 47, 55, 0.22);
+}
+
+.secret-badge-icon {
+  flex-shrink: 0;
+  width: 1.8rem;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.secret-badge-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #CE8790;
+  font-family: 'Pixelify Sans', sans-serif;
+  margin: 0 0 0.15rem;
+}
+
+.secret-badge-desc {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.secret-terminal {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.35);
+  margin-bottom: 0.9rem;
+}
+
+.secret-terminal-bar {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.secret-terminal-bar span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.secret-terminal-bar span:nth-child(1) { background: #722F37; }
+.secret-terminal-bar span:nth-child(2) { background: #B95460; }
+.secret-terminal-bar span:nth-child(3) { background: #CE8790; }
+
+.secret-terminal-body {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  line-height: 1.65;
+  color: rgba(206, 135, 144, 0.85);
+  white-space: pre-wrap;
+}
+
+.secret-terminal-prompt {
+  color: rgba(185, 84, 96, 0.9);
+}
+
+.secret-footer {
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.28);
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .wash-belly-zone {
+    width: 140px;
+    height: 140px;
+  }
+
+  .universe-metric-label {
+    font-size: 0.55rem;
+  }
+
+  .universe-readout-value {
+    font-size: 1.7rem;
+  }
 }

@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { featureExtras, mergeFeatureExtras } from './featureI18n';
 
 const timeCounterEn = {
     title: 'together for',
@@ -818,8 +819,10 @@ const recursos = {
     },
 };
 
+const resources = mergeFeatureExtras(recursos, featureExtras);
+
 i18n.use(initReactI18next).init({
-    resources: recursos,
+    resources,
     lng: 'en',
     fallbackLng: 'pt',
     interpolation: {
